@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>ℹ️ À propos</h1>
+<div class="carte"><b>ShopInsight Analytics</b> — une application de Business Intelligence pour comprendre le comportement des clients d'une plateforme e-commerce.</div>
+<div class="grille-graphiques">
+  <section class="panneau">
+    <h3>🎯 Objectif</h3>
+    <p>Transformer les données clients en indicateurs et graphiques faciles à lire, pour repérer les clients à risque et mieux connaître leurs habitudes.</p>
+    <h3>🧰 Technologies</h3>
+    <p><b>Python</b> · <b>Flask</b> · <b>Plotly</b></p>
+  </section>
+  <section class="panneau">
+    <h3>🗂️ Le dataset</h3>
+    <p>Le fichier <code>ecommerce_clients.csv</code>{% if nb_lignes %} contient <b>{{ nb_lignes }} clients</b> et <b>{{ nb_colonnes }} colonnes</b>{% endif %} : profil (genre, âge, ville), comportement (commandes, visites, wishlist), satisfaction, montants, et l'indicateur de churn. La colonne <code>id</code> sert uniquement d'identifiant.</p>
+    <h3>🎓 Présentation académique</h3>
+    <p>Intelligence Artificielle — Option Big Data</p>
+  </section>
+</div>
+{% endblock %}

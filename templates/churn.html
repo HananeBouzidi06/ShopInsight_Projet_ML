@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "_composants.html" import cartes_kpi, grille_graphiques %}
+{% block contenu %}
+<h1>⚠️ Analyse du churn</h1>
+<div class="carte"><b>C'est quoi le churn ?</b> Ce sont les clients qui risquent de ne plus acheter sur la plateforme. Mieux on les repère, mieux on peut les garder.</div>
+{{ cartes_kpi(kpis) }}
+{{ grille_graphiques(graphiques) }}
+<p class="legende">Les tranches numériques regroupent à peu près le même nombre de clients. Ces graphiques décrivent les données observées, ils ne prédisent rien.</p>
+{% endblock %}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopInsight Analytics</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <aside class="menu">
+    <h2>🛍️ ShopInsight</h2>
+    <p class="legende">Comprendre ses clients en quelques clics</p>
+    <nav>
+      <a href="{{ url_for('dashboard') }}"   class="{{ 'actif' if page == 'dashboard' }}">📊 Dashboard</a>
+      <a href="{{ url_for('clients') }}"     class="{{ 'actif' if page == 'clients' }}">👥 Analyse des clients</a>
+      <a href="{{ url_for('churn') }}"       class="{{ 'actif' if page == 'churn' }}">⚠️ Analyse du churn</a>
+      <a href="{{ url_for('exploration') }}" class="{{ 'actif' if page == 'exploration' }}">🔍 Exploration des données</a>
+      <a href="{{ url_for('apropos') }}"     class="{{ 'actif' if page == 'apropos' }}">ℹ️ À propos</a>
+    </nav>
+    {% if nb_clients_total %}<p class="legende bas">{{ nb_clients_total }} clients analysés</p>{% endif %}
+    <div class="menu-pied">Développé par<b>Hanane Bouzidi</b></div>
+  </aside>
+
+  <main>
+    {% block contenu %}{% endblock %}
+  </main>
+
+  <script src="/plotly.min.js"></script>
+  <script>
+    // Dessine chaque graphique : le JSON de la figure est dans l'attribut data-fig
+    document.querySelectorAll('.graphique').forEach(function (el) {
+      var f = JSON.parse(el.dataset.fig);
+      Plotly.newPlot(el, f.data, f.layout, {responsive: true, displaylogo: false});
+    });
+  </script>
+</body>
+</html>

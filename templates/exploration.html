@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_composants.html" import cartes_kpi %}
+{% block contenu %}
+<h1>🔍 Exploration des données</h1>
+<p>Un contrôle rapide de la qualité du fichier, sans longs tableaux.</p>
+{{ cartes_kpi(kpis) }}
+
+<h2>Valeurs manquantes</h2>
+{% if manquantes %}
+<table>
+  <tr><th>Colonne</th><th>Manquantes</th></tr>
+  {% for c, n in manquantes %}<tr><td>{{ c }}</td><td>{{ n }}</td></tr>{% endfor %}
+</table>
+{% else %}
+<div class="carte succes">Aucune valeur manquante dans le fichier 🎉</div>
+{% endif %}
+
+<h2>Aperçu : 5 premières lignes</h2>
+<form method="get" class="filtres">
+  <input type="hidden" name="f" value="1">
+  <fieldset>
+    <legend>Colonnes à afficher</legend>
+    {% for c in toutes %}
+    <label class="puce"><input type="checkbox" name="col" value="{{ c }}" {{ 'checked' if c in colonnes }}><span>{{ c }}</span></label>
+    {% endfor %}
+  </fieldset>
+  <button type="submit" class="bouton">Mettre à jour</button>
+</form>
+{% if apercu_cols %}
+<div class="defile">
+<table>
+  <tr>{% for c in apercu_cols %}<th>{{ c }}</th>{% endfor %}</tr>
+  {% for ligne in apercu %}<tr>{% for v in ligne %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}
+</table>
+</div>
+{% else %}
+<div class="carte">Coche au moins une colonne à afficher.</div>
+{% endif %}
+
+<h2>Statistiques simples</h2>
+<div class="defile">
+<table>
+  <tr><th>Colonne</th><th>Moyenne</th><th>Écart-type</th><th>Min</th><th>Médiane</th><th>Max</th></tr>
+  {% for ligne in stats %}<tr>{% for v in ligne %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

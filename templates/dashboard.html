@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "_composants.html" import cartes_kpi, grille_graphiques %}
+{% block contenu %}
+<h1>📊 Dashboard</h1>
+<p>Les chiffres clés de ta plateforme e-commerce, en un coup d'œil.</p>
+{{ cartes_kpi(kpis) }}
+{{ grille_graphiques(graphiques) }}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% macro cartes_kpi(kpis) %}
+<div class="grille-kpi">
+  {% for k in kpis %}
+  <div class="kpi" style="--accent: {{ k.couleur }}">
+    <div class="icone">{{ k.icone }}</div>
+    <div class="valeur">{{ k.valeur }}</div>
+    <div class="titre">{{ k.titre }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro grille_graphiques(graphiques) %}
+<div class="grille-graphiques">
+  {% for titre, fig in graphiques %}
+  <section class="panneau">
+    <h3>{{ titre }}</h3>
+    <div class="graphique" data-fig="{{ fig }}"></div>
+  </section>
+  {% endfor %}
+</div>
+{% endmacro %}

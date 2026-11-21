@@ -1,0 +1,80 @@
+:root {
+  --rose: #F8BBD0; --rose-clair: #FCE4EC; --violet: #B39DDB; --bleu: #90CAF9;
+  --blanc: #FFFFFF; --texte: #263238;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; display: flex; min-height: 100vh; background: var(--blanc); color: var(--texte);
+  font-family: "Segoe UI", Inter, Arial, sans-serif;
+}
+h1, h2, h3 { color: var(--texte); }
+h1 { margin-top: 0; }
+
+/* Menu latéral */
+.menu { width: 260px; flex-shrink: 0; background: var(--rose-clair); padding: 24px 16px;
+        position: sticky; top: 0; height: 100vh; }
+.menu h2 { margin: 0 0 4px; }
+.menu nav { display: flex; flex-direction: column; gap: 6px; margin-top: 24px; }
+.menu nav a { padding: 10px 14px; border-radius: 14px; color: var(--texte); text-decoration: none; }
+.menu nav a:hover { background: var(--blanc); }
+.menu nav a.actif { background: var(--violet); color: var(--blanc); font-weight: 600; }
+.legende { color: #546E7A; font-size: .85rem; }
+.menu { display: flex; flex-direction: column; }
+.legende.bas { margin-top: 16px; }
+.menu-pied { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--rose);
+             text-align: center; font-size: .8rem; color: #546E7A; }
+.menu-pied b { display: block; margin-top: 2px; font-size: .9rem; color: #7E57C2; }
+
+main { flex: 1; padding: 32px 40px; max-width: 1200px; min-width: 0; }
+
+/* Cartes KPI */
+.grille-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+              gap: 16px; margin: 20px 0 28px; }
+.kpi { background: var(--blanc); border-radius: 20px; padding: 18px 20px;
+       border: 1px solid var(--rose); border-top: 6px solid var(--accent);
+       box-shadow: 0 4px 14px rgba(179,157,219,.18); }
+.kpi .icone { font-size: 1.4rem; }
+.kpi .valeur { font-size: 1.8rem; font-weight: 700; line-height: 1.2; }
+.kpi .titre { font-size: .85rem; color: #546E7A; }
+
+/* Graphiques */
+.grille-graphiques { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; }
+.panneau { background: var(--blanc); border: 1px solid var(--rose-clair); border-radius: 20px;
+           padding: 8px 16px 16px; min-width: 0; }
+.panneau h3 { margin: 12px 0 4px; font-size: 1.05rem; }
+
+/* Encadrés */
+.carte { background: var(--rose-clair); border-left: 6px solid var(--violet);
+         border-radius: 20px; padding: 16px 20px; margin: 16px 0; }
+.carte.erreur { border-left-color: #F48FB1; }
+.carte.succes { border-left-color: var(--bleu); background: #E3F2FD; }
+
+/* Filtres */
+.filtres { background: var(--rose-clair); border-radius: 20px; padding: 16px 20px; margin: 16px 0; }
+.filtres fieldset { border: 0; padding: 0; margin: 0 0 12px; }
+.filtres legend { font-weight: 600; margin-bottom: 8px; }
+.puce { display: inline-block; margin: 0 6px 6px 0; cursor: pointer; }
+.puce input { display: none; }
+.puce span { display: inline-block; padding: 5px 14px; border-radius: 999px; background: var(--blanc);
+             border: 1px solid var(--violet); font-size: .9rem; }
+.puce input:checked + span { background: var(--violet); color: var(--blanc); }
+.bouton { display: inline-block; border: 0; cursor: pointer; background: var(--violet); color: var(--blanc);
+          padding: 9px 20px; border-radius: 999px; font-size: .95rem; text-decoration: none; }
+.bouton.clair { background: var(--blanc); color: var(--texte); border: 1px solid var(--violet); }
+
+/* Tableaux */
+.defile { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: var(--blanc); border-radius: 12px;
+        overflow: hidden; font-size: .9rem; }
+th { background: var(--rose); text-align: left; }
+th, td { padding: 8px 12px; border-bottom: 1px solid var(--rose-clair); white-space: nowrap; }
+code { background: var(--rose-clair); padding: 2px 6px; border-radius: 6px; }
+
+@media (max-width: 800px) {
+  body { flex-direction: column; }
+  .menu { width: 100%; height: auto; position: static; }
+  .menu nav { flex-direction: row; flex-wrap: wrap; }
+  .legende.bas { display: none; }
+  .menu-pied { margin-top: 16px; }
+  main { padding: 20px; }
+}

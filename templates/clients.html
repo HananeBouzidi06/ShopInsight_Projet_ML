@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_composants.html" import grille_graphiques %}
+{% block contenu %}
+<h1>👥 Analyse des clients</h1>
+<p>Qui sont tes clients, d'où viennent-ils et que préfèrent-ils acheter ?</p>
+
+<form method="get" class="filtres">
+  <input type="hidden" name="f" value="1">
+  <fieldset>
+    <legend>Filtrer par ville</legend>
+    {% for v in villes %}
+    <label class="puce"><input type="checkbox" name="ville" value="{{ v }}" {{ 'checked' if v in choix_villes }}><span>{{ v }}</span></label>
+    {% endfor %}
+  </fieldset>
+  <fieldset>
+    <legend>Filtrer par catégorie de client</legend>
+    {% for c in categories %}
+    <label class="puce"><input type="checkbox" name="categorie" value="{{ c }}" {{ 'checked' if c in choix_cats }}><span>{{ c }}</span></label>
+    {% endfor %}
+  </fieldset>
+  <button type="submit" class="bouton">Appliquer les filtres</button>
+  <a href="{{ url_for('clients') }}" class="bouton clair">Tout réinitialiser</a>
+</form>
+
+{% if graphiques %}
+<p class="legende">{{ nb_filtre }} clients sélectionnés sur {{ nb_clients_total }}</p>
+{{ grille_graphiques(graphiques) }}
+{% else %}
+<div class="carte erreur">Aucun client ne correspond à ces filtres. Coche au moins une ville et une catégorie.</div>
+{% endif %}
+{% endblock %}
