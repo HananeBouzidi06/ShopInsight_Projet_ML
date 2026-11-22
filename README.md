@@ -33,9 +33,7 @@ data/ecommerce_clients.csv
 Le CSV complet sert aux calculs ; l'interface affiche au maximum 5 lignes (aperçu) ou 10 lignes (tableaux).
 Aucune prédiction : uniquement les données observées.
 
-## Mise en ligne sur Vercel
-1. Crée un dépôt GitHub et envoie-y tous les fichiers (sans le dossier `.venv`), y compris `data/ecommerce_clients.csv`.
-2. Sur vercel.com : **Add New > Project**, choisis le dépôt, puis **Deploy** (aucun réglage nécessaire).
-3. Vercel donne un lien du type `https://nom-du-projet.vercel.app` à partager.
+## Lien du Projet : 
+https://shopinsight-projet-ml.vercel.app/
 
 ⚠️ Le site est public : l'aperçu montre 5 lignes du CSV. Ne mets en ligne que des données que tu acceptes de montrer.
