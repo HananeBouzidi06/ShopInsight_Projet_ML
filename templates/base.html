@@ -17,25 +17,18 @@
   <script>
     (function () {
       var prefereReduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var dejaVu = prefereReduit || document.cookie.indexOf('shopinsight_seen=1') !== -1;
+      var navMenu = false;
 
-      if (!dejaVu) {
-        try {
-          dejaVu = localStorage.getItem('shopinsight_seen') === '1';
-        } catch (e) {}
-      }
+      try {
+        navMenu = sessionStorage.getItem('shopinsight_nav_menu') === '1';
+        sessionStorage.removeItem('shopinsight_nav_menu');
+      } catch (e) {}
 
       var ecran = document.getElementById('ouverture-ecran');
-      if (dejaVu) {
+      if (prefereReduit || navMenu) {
         if (ecran) ecran.remove();
         window.__skipOpening = true;
-        return;
       }
-
-      document.cookie = 'shopinsight_seen=1; path=/; max-age=86400; SameSite=Lax';
-      try {
-        localStorage.setItem('shopinsight_seen', '1');
-      } catch (e) {}
     })();
   </script>
 
@@ -60,7 +53,7 @@
   <script>
     var prefereReduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Opening screen : uniquement lors de la toute première ouverture
+    // Opening screen : s'affiche à l'ouverture initiale et lors d'un reload, pas lors d'un clic sur le menu
     (function () {
       var ecran = document.getElementById('ouverture-ecran');
       if (!ecran) return;
@@ -79,9 +72,9 @@
       }
 
       window.addEventListener('load', function () {
-        setTimeout(fermerOpening, 800);
+        setTimeout(fermerOpening, 750);
       });
-      setTimeout(fermerOpening, 1500);
+      setTimeout(fermerOpening, 1400);
     })();
 
     // Transition douce lors du clic sur un lien du menu
@@ -90,6 +83,9 @@
         lien.addEventListener('click', function (e) {
           if (lien.classList.contains('actif') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
           e.preventDefault();
+          try {
+            sessionStorage.setItem('shopinsight_nav_menu', '1');
+          } catch (err) {}
           var destination = lien.href;
           var contenu = document.querySelector('main');
           if (contenu) contenu.classList.add('sortie');
