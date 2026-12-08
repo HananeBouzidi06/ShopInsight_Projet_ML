@@ -17,7 +17,6 @@
       <a href="{{ url_for('exploration') }}" class="{{ 'actif' if page == 'exploration' }}">🔍 Exploration des données</a>
       <a href="{{ url_for('apropos') }}"     class="{{ 'actif' if page == 'apropos' }}">ℹ️ À propos</a>
     </nav>
-    {% if nb_clients_total %}<p class="legende bas">{{ nb_clients_total }} clients analysés</p>{% endif %}
     <div class="menu-pied">Développé par<b>Hanane Bouzidi</b></div>
   </aside>
 
