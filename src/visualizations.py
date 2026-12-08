@@ -25,6 +25,7 @@ def _mise_en_page(**extra) -> dict:
         "paper_bgcolor": "rgba(0,0,0,0)",
         "plot_bgcolor": "rgba(0,0,0,0)",
         "font": {"color": TEXTE, "family": "Segoe UI, Inter, sans-serif"},
+        "transition": {"duration": 550, "easing": "cubic-in-out"},
         "xaxis": dict(axe), "yaxis": dict(axe),
     }
     for cle, valeur in extra.items():
