@@ -7,6 +7,13 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <div class="ouverture" id="ouverture-ecran" aria-hidden="true">
+    <div class="ouverture-badge">🛍️</div>
+    <div class="ouverture-titre">ShopInsight</div>
+    <div class="ouverture-sous">Préparation de votre espace analytique…</div>
+    <div class="ouverture-barre"><span></span></div>
+  </div>
+
   <aside class="menu">
     <h2>🛍️ ShopInsight</h2>
     <p class="legende">Comprendre ses clients en quelques clics</p>
@@ -27,6 +34,39 @@
   <script src="/plotly.min.js"></script>
   <script>
     var prefereReduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Opening screen : s'affiche à la première ouverture de la session
+    (function () {
+      var ecran = document.getElementById('ouverture-ecran');
+      if (!ecran) return;
+
+      var dejaVu = false;
+      try {
+        dejaVu = sessionStorage.getItem('shopinsight_opening_vu') === '1';
+      } catch (e) {}
+
+      if (prefereReduit || dejaVu) {
+        ecran.remove();
+        return;
+      }
+
+      try {
+        sessionStorage.setItem('shopinsight_opening_vu', '1');
+      } catch (e) {}
+
+      function fermerOpening() {
+        if (!ecran || ecran.classList.contains('masquee')) return;
+        ecran.classList.add('masquee');
+        setTimeout(function () {
+          if (ecran && ecran.parentNode) ecran.remove();
+        }, 500);
+      }
+
+      window.addEventListener('load', function () {
+        setTimeout(fermerOpening, 850);
+      });
+      setTimeout(fermerOpening, 1600);
+    })();
 
     // Transition douce lors du clic sur un lien du menu
     if (!prefereReduit) {
