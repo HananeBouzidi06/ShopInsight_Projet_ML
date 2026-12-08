@@ -26,10 +26,40 @@
 
   <script src="/plotly.min.js"></script>
   <script>
+    var prefereReduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Transition douce lors du clic sur un lien du menu
+    if (!prefereReduit) {
+      document.querySelectorAll('.menu nav a').forEach(function (lien) {
+        lien.addEventListener('click', function (e) {
+          if (lien.classList.contains('actif') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          var destination = lien.href;
+          var contenu = document.querySelector('main');
+          contenu.classList.add('sortie');
+          setTimeout(function () {
+            window.location.href = destination;
+          }, 200);
+        });
+      });
+
+      window.addEventListener('pageshow', function (e) {
+        if (e.persisted) {
+          var contenu = document.querySelector('main');
+          if (contenu) contenu.classList.remove('sortie');
+        }
+      });
+    }
+
     // Dessine chaque graphique : le JSON de la figure est dans l'attribut data-fig
     document.querySelectorAll('.graphique').forEach(function (el) {
       var f = JSON.parse(el.dataset.fig);
-      Plotly.newPlot(el, f.data, f.layout, {responsive: true, displaylogo: false});
+      if (!prefereReduit) {
+        f.layout = Object.assign({}, f.layout, {
+          transition: { duration: 550, easing: 'cubic-in-out' }
+        });
+      }
+      Plotly.newPlot(el, f.data, f.layout, { responsive: true, displaylogo: false });
     });
   </script>
 </body>
