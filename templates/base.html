@@ -14,6 +14,31 @@
     <div class="ouverture-barre"><span></span></div>
   </div>
 
+  <script>
+    (function () {
+      var prefereReduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var dejaVu = prefereReduit || document.cookie.indexOf('shopinsight_seen=1') !== -1;
+
+      if (!dejaVu) {
+        try {
+          dejaVu = localStorage.getItem('shopinsight_seen') === '1';
+        } catch (e) {}
+      }
+
+      var ecran = document.getElementById('ouverture-ecran');
+      if (dejaVu) {
+        if (ecran) ecran.remove();
+        window.__skipOpening = true;
+        return;
+      }
+
+      document.cookie = 'shopinsight_seen=1; path=/; max-age=86400; SameSite=Lax';
+      try {
+        localStorage.setItem('shopinsight_seen', '1');
+      } catch (e) {}
+    })();
+  </script>
+
   <aside class="menu">
     <h2>🛍️ ShopInsight</h2>
     <p class="legende">Comprendre ses clients en quelques clics</p>
@@ -35,24 +60,15 @@
   <script>
     var prefereReduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Opening screen : s'affiche à la première ouverture de la session
+    // Opening screen : uniquement lors de la toute première ouverture
     (function () {
       var ecran = document.getElementById('ouverture-ecran');
       if (!ecran) return;
 
-      var dejaVu = false;
-      try {
-        dejaVu = sessionStorage.getItem('shopinsight_opening_vu') === '1';
-      } catch (e) {}
-
-      if (prefereReduit || dejaVu) {
+      if (window.__skipOpening || prefereReduit) {
         ecran.remove();
         return;
       }
-
-      try {
-        sessionStorage.setItem('shopinsight_opening_vu', '1');
-      } catch (e) {}
 
       function fermerOpening() {
         if (!ecran || ecran.classList.contains('masquee')) return;
@@ -63,9 +79,9 @@
       }
 
       window.addEventListener('load', function () {
-        setTimeout(fermerOpening, 850);
+        setTimeout(fermerOpening, 800);
       });
-      setTimeout(fermerOpening, 1600);
+      setTimeout(fermerOpening, 1500);
     })();
 
     // Transition douce lors du clic sur un lien du menu
@@ -76,7 +92,7 @@
           e.preventDefault();
           var destination = lien.href;
           var contenu = document.querySelector('main');
-          contenu.classList.add('sortie');
+          if (contenu) contenu.classList.add('sortie');
           setTimeout(function () {
             window.location.href = destination;
           }, 200);
