@@ -112,7 +112,7 @@ def donut_churn(lignes) -> dict:
 def barres(lignes, colonne, top=10) -> dict:
     """Barres horizontales : nombre de clients par modalité (top 10)."""
     comptes = Counter(l[colonne] for l in lignes if l[colonne] is not None).most_common(top)
-    comptes.reverse()  # la plus grande barre en haut
+    comptes.reverse()
     trace = {
         "type": "bar",
         "orientation": "h",
@@ -159,11 +159,7 @@ def _quantile(tri, q):
 
 
 def _tranches(valeurs, nb_tranches=5):
-    """Associe chaque valeur à une tranche lisible (ex. « 12 – 30 »).
-
-    Retourne (étiquette de chaque valeur, liste ordonnée des étiquettes).
-    Si la colonne a peu de valeurs différentes, on garde les valeurs telles quelles.
-    """
+    """Associe chaque valeur à une tranche lisible (ex. « 12 – 30 »)."""
     entiers = all(float(v).is_integer() for v in valeurs)
     distinctes = sorted(set(valeurs))
     if len(distinctes) <= 6:
@@ -178,7 +174,7 @@ def _tranches(valeurs, nb_tranches=5):
     ]
     etiquettes = []
     for v in valeurs:
-        k = min(max(bisect_left(bornes, v) - 1, 0), len(noms) - 1)  # tranche (a ; b]
+        k = min(max(bisect_left(bornes, v) - 1, 0), len(noms) - 1)
         etiquettes.append(noms[k])
     return etiquettes, noms
 
