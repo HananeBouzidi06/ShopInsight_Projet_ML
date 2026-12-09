@@ -16,7 +16,7 @@ python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe app.py
 ```
-3. Ouvre http://127.0.0.1:5000 dans ton navigateur (Ctrl + C dans le terminal pour arrêter).
+3. Ouvre http://127.0.0.1:5004 dans ton navigateur (Ctrl + C dans le terminal pour arrêter).
 
 ## Pages
 Dashboard · Analyse des clients (filtres ville + catégorie) · Analyse du churn · Exploration des données · À propos
