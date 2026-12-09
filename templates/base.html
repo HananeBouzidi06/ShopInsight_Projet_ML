@@ -9,6 +9,7 @@
 <body>
   <!-- Background 3D lumineux "Shopping Mall" -->
   <canvas id="shopinsight-bg" aria-hidden="true"></canvas>
+  <div class="nav-backdrop" id="si-backdrop" aria-hidden="true"></div>
 
   <div class="ouverture" id="ouverture-ecran" aria-hidden="true">
     <div class="ouverture-badge">🛍️</div>
@@ -34,6 +35,12 @@
       }
     })();
   </script>
+
+  <!-- Barre supérieure mobile : bouton ☰ + nom du site en premier -->
+  <div class="mobile-header" id="mobile-header">
+    <button type="button" class="burger-btn" id="btn-burger-menu" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
+    <a href="{{ url_for('dashboard') }}" class="mobile-brand-link">ShopInsight</a>
+  </div>
 
   <aside class="menu" id="sidebar-menu">
     <div class="menu-brand">
@@ -92,6 +99,33 @@
     var prefereReduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var boostWave = 0;
 
+    // Gestion du tiroir menu (☰) sur téléphone / tablette
+    (function () {
+      var burgerBtn = document.getElementById('btn-burger-menu');
+      var backdrop = document.getElementById('si-backdrop');
+
+      function setDrawerOpen(open) {
+        document.body.classList.toggle('drawer-open', open);
+        if (burgerBtn) burgerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+
+      if (burgerBtn) {
+        burgerBtn.addEventListener('click', function () {
+          setDrawerOpen(!document.body.classList.contains('drawer-open'));
+        });
+      }
+      if (backdrop) {
+        backdrop.addEventListener('click', function () {
+          setDrawerOpen(false);
+        });
+      }
+      document.querySelectorAll('.menu nav a').forEach(function (a) {
+        a.addEventListener('click', function () {
+          setDrawerOpen(false);
+        });
+      });
+    })();
+
     // Interactions créatives sur le header & le menu latéral
     (function () {
       var topBar = document.getElementById('top-insights-bar');
@@ -141,7 +175,7 @@
       if (livePill) livePill.addEventListener('click', triggerShoppingPulse);
     })();
 
-    // Scène 3D lumineuse "Shopping Mall" (vêtements sur présentoirs, sacs shopping, tags & sol lumineux)
+    // Scène 3D lumineuse "Shopping Mall"
     (function () {
       var canvas = document.getElementById('shopinsight-bg');
       if (!canvas) return;
@@ -201,7 +235,7 @@
           };
         });
 
-        function draw2D(t) {
+        function draw2D() {
           requestAnimationFrame(draw2D);
           var w = window.innerWidth, h = window.innerHeight;
           ctx.clearRect(0, 0, w, h);
@@ -247,54 +281,44 @@
         camera.position.set(0, 2.2, 11.5);
         camera.lookAt(0, 0.4, 0);
 
-        var hemiLight = new THREE.HemisphereLight(0xffffff, 0xf8bbd0, 1.35);
-        scene.add(hemiLight);
+        scene.add(new THREE.HemisphereLight(0xffffff, 0xf8bbd0, 1.35));
 
         var dirLight = new THREE.DirectionalLight(0xfff8fc, 1.1);
         dirLight.position.set(5, 9, 7);
         scene.add(dirLight);
 
-        var pinkGlow = new THREE.PointLight(0xf48fb1, 1.4, 24);
-        pinkGlow.position.set(-4.5, 3.5, 4);
-        scene.add(pinkGlow);
-
-        var violetGlow = new THREE.PointLight(0xb39ddb, 1.4, 24);
-        violetGlow.position.set(4.5, 3.5, 4);
-        scene.add(violetGlow);
-
         var mallGroup = new THREE.Group();
         scene.add(mallGroup);
 
-        var floorGeo = new THREE.CylinderGeometry(7.2, 7.2, 0.18, 64);
-        var floorMat = new THREE.MeshStandardMaterial({
-          color: 0xffffff,
-          roughness: 0.25,
-          metalness: 0.1,
-          transparent: true,
-          opacity: 0.55
-        });
-        var floorDisc = new THREE.Mesh(floorGeo, floorMat);
+        var floorDisc = new THREE.Mesh(
+          new THREE.CylinderGeometry(7.2, 7.2, 0.18, 64),
+          new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            roughness: 0.25,
+            metalness: 0.1,
+            transparent: true,
+            opacity: 0.55
+          })
+        );
         floorDisc.position.y = -2.1;
         mallGroup.add(floorDisc);
 
-        var outerRingGeo = new THREE.RingGeometry(5.6, 5.82, 64);
-        var outerRingMat = new THREE.MeshBasicMaterial({
-          color: 0xb39ddb,
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: 0.35
-        });
-        var outerRing = new THREE.Mesh(outerRingGeo, outerRingMat);
+        var outerRing = new THREE.Mesh(
+          new THREE.RingGeometry(5.6, 5.82, 64),
+          new THREE.MeshBasicMaterial({
+            color: 0xb39ddb,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.35
+          })
+        );
         outerRing.rotation.x = -Math.PI / 2;
         outerRing.position.y = -1.99;
         mallGroup.add(outerRing);
 
         var garmentColors = [0xf48fb1, 0xb39ddb, 0x90caf9, 0xffcc80, 0xf8bbd0, 0xce93d8];
-        var racks = [];
-        var rackCount = 6;
-
-        for (var r = 0; r < rackCount; r++) {
-          var angle = (r / rackCount) * Math.PI * 2;
+        for (var r = 0; r < 6; r++) {
+          var angle = (r / 6) * Math.PI * 2;
           var radius = 4.2;
           var rackGroup = new THREE.Group();
           rackGroup.position.set(Math.cos(angle) * radius, -1.95, Math.sin(angle) * radius);
@@ -323,9 +347,7 @@
             torso.position.set(g * 0.42, 1.05, 0);
             rackGroup.add(torso);
           }
-
           mallGroup.add(rackGroup);
-          racks.push(rackGroup);
         }
 
         var shoppingBags = [];
@@ -335,24 +357,20 @@
           var bRadius = 2.25 + (b % 2) * 0.75;
           var bagGroup = new THREE.Group();
 
-          var bagMat = new THREE.MeshStandardMaterial({
-            color: bagColors[b % bagColors.length],
-            roughness: 0.35,
-            metalness: 0.12
-          });
-          var bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.68, 0.26), bagMat);
+          var bagBody = new THREE.Mesh(
+            new THREE.BoxGeometry(0.55, 0.68, 0.26),
+            new THREE.MeshStandardMaterial({ color: bagColors[b % bagColors.length], roughness: 0.35, metalness: 0.12 })
+          );
           bagGroup.add(bagBody);
 
-          var handleMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
-          var handle = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.025, 10, 24, Math.PI), handleMat);
+          var handle = new THREE.Mesh(
+            new THREE.TorusGeometry(0.16, 0.025, 10, 24, Math.PI),
+            new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
+          );
           handle.position.set(0, 0.34, 0);
           bagGroup.add(handle);
 
-          bagGroup.position.set(
-            Math.cos(bAngle) * bRadius,
-            -0.2 + (b % 3) * 0.45,
-            Math.sin(bAngle) * bRadius
-          );
+          bagGroup.position.set(Math.cos(bAngle) * bRadius, -0.2 + (b % 3) * 0.45, Math.sin(bAngle) * bRadius);
           bagGroup.userData = {
             angle: bAngle,
             radius: bRadius,
@@ -418,7 +436,7 @@
       }
     })();
 
-    // Opening screen : s'affiche à l'ouverture initiale et lors d'un reload, pas lors d'un clic sur le menu
+    // Opening screen
     (function () {
       var ecran = document.getElementById('ouverture-ecran');
       if (!ecran) return;
@@ -468,7 +486,7 @@
       });
     }
 
-    // Dessine chaque graphique : le JSON de la figure est dans l'attribut data-fig
+    // Dessine chaque graphique Plotly et adapte la taille au mobile
     var graphEls = Array.prototype.slice.call(document.querySelectorAll('.graphique'));
     var isMobileView = window.innerWidth <= 600;
 
