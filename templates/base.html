@@ -469,14 +469,54 @@
     }
 
     // Dessine chaque graphique : le JSON de la figure est dans l'attribut data-fig
-    document.querySelectorAll('.graphique').forEach(function (el) {
+    var graphEls = Array.prototype.slice.call(document.querySelectorAll('.graphique'));
+    var isMobileView = window.innerWidth <= 600;
+
+    graphEls.forEach(function (el) {
       var f = JSON.parse(el.dataset.fig);
+      var mobileLayout = isMobileView ? {
+        autosize: true,
+        height: 305,
+        margin: {
+          l: f.layout && f.layout.margin && typeof f.layout.margin.l === 'number' ? Math.min(f.layout.margin.l, 38) : 24,
+          r: f.layout && f.layout.margin && typeof f.layout.margin.r === 'number' ? Math.min(f.layout.margin.r, 24) : 18,
+          t: f.layout && f.layout.margin && typeof f.layout.margin.t === 'number' ? Math.min(f.layout.margin.t, 36) : 28,
+          b: 54
+        },
+        legend: Object.assign({}, f.layout && f.layout.legend, {
+          orientation: 'h',
+          x: 0.5,
+          xanchor: 'center',
+          y: -0.18,
+          font: { size: 11 }
+        })
+      } : {
+        autosize: true
+      };
+
+      f.layout = Object.assign({}, f.layout, mobileLayout);
       if (!prefereReduit) {
-        f.layout = Object.assign({}, f.layout, {
-          transition: { duration: 550, easing: 'cubic-in-out' }
-        });
+        f.layout.transition = { duration: 550, easing: 'cubic-in-out' };
       }
+
       Plotly.newPlot(el, f.data, f.layout, { responsive: true, displaylogo: false });
+    });
+
+    function resizeAllCharts() {
+      graphEls.forEach(function (el) {
+        if (el && el.data) {
+          Plotly.Plots.resize(el);
+        }
+      });
+    }
+
+    window.addEventListener('resize', function () {
+      clearTimeout(window.__plotlyResizeTimer);
+      window.__plotlyResizeTimer = setTimeout(resizeAllCharts, 120);
+    });
+
+    window.addEventListener('load', function () {
+      setTimeout(resizeAllCharts, 250);
     });
   </script>
 </body>
