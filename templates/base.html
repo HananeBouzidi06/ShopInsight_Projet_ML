@@ -180,7 +180,7 @@
       if (livePill) livePill.addEventListener('click', triggerShoppingPulse);
     })();
 
-    // Scène 3D "Shopping Mall"
+    // Scène 3D "Shopping Mall" (vêtements réalistes sur portants, sacs shopping & sol lumineux)
     (function () {
       var canvas = document.getElementById('shopinsight-bg');
       if (!canvas) return;
@@ -285,9 +285,9 @@
         camera.position.set(0, 2.2, 11.5);
         camera.lookAt(0, 0.4, 0);
 
-        scene.add(new THREE.HemisphereLight(0xffffff, 0xc2185b, 1.25));
+        scene.add(new THREE.HemisphereLight(0xffffff, 0xc2185b, 1.3));
 
-        var dirLight = new THREE.DirectionalLight(0xfff8fc, 1.15);
+        var dirLight = new THREE.DirectionalLight(0xfff8fc, 1.2);
         dirLight.position.set(5, 9, 7);
         scene.add(dirLight);
 
@@ -328,7 +328,84 @@
         outerRing.position.y = -1.99;
         mallGroup.add(outerRing);
 
-        var garmentColors = [0xd81b60, 0x7e57c2, 0x1e88e5, 0xf59e0b, 0xad1457, 0x5e35b1];
+        function createRealGarment(colorHex, styleType) {
+          var garment = new THREE.Group();
+          var clothMat = new THREE.MeshStandardMaterial({
+            color: colorHex,
+            roughness: 0.48,
+            metalness: 0.06,
+            side: THREE.DoubleSide
+          });
+          var trimMat = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            roughness: 0.35,
+            metalness: 0.1
+          });
+          var hangerMat = new THREE.MeshStandardMaterial({
+            color: 0xd4a24c,
+            metalness: 0.7,
+            roughness: 0.25
+          });
+
+          var hook = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 8, 16, Math.PI * 1.3), hangerMat);
+          hook.position.set(0, 0.28, 0);
+          garment.add(hook);
+
+          var hangerBar = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.44, 10), hangerMat);
+          hangerBar.rotation.z = Math.PI / 2;
+          hangerBar.position.set(0, 0.21, 0);
+          garment.add(hangerBar);
+
+          var collar = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 10, 20), clothMat);
+          collar.rotation.x = Math.PI / 2;
+          collar.position.set(0, 0.18, 0);
+          garment.add(collar);
+
+          var bodice = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.34, 22), clothMat);
+          bodice.position.set(0, 0.01, 0);
+          garment.add(bodice);
+
+          var sleeveGeo = new THREE.CylinderGeometry(0.055, 0.042, 0.28, 14);
+          var leftSleeve = new THREE.Mesh(sleeveGeo, clothMat);
+          leftSleeve.position.set(-0.17, -0.02, 0);
+          leftSleeve.rotation.z = 0.24;
+
+          var rightSleeve = new THREE.Mesh(sleeveGeo, clothMat);
+          rightSleeve.position.set(0.17, -0.02, 0);
+          rightSleeve.rotation.z = -0.24;
+
+          garment.add(leftSleeve, rightSleeve);
+
+          if (styleType === 'robe') {
+            var waist = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.05, 22), trimMat);
+            waist.position.set(0, -0.15, 0);
+            garment.add(waist);
+
+            var skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.34, 0.56, 28, 1, false), clothMat);
+            skirt.position.set(0, -0.44, 0);
+            garment.add(skirt);
+
+            var hem = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.016, 8, 28), trimMat);
+            hem.rotation.x = Math.PI / 2;
+            hem.position.set(0, -0.72, 0);
+            garment.add(hem);
+          } else {
+            var lowerTop = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.165, 0.22, 22), clothMat);
+            lowerTop.position.set(0, -0.25, 0);
+            garment.add(lowerTop);
+
+            var hemLine = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.012, 8, 22), trimMat);
+            hemLine.rotation.x = Math.PI / 2;
+            hemLine.position.set(0, -0.36, 0);
+            garment.add(hemLine);
+          }
+
+          return garment;
+        }
+
+        var garmentColors = [0xd81b60, 0x7e57c2, 0x1e88e5, 0xe91e63, 0x5e35b1, 0x00897b];
+        var garmentStyles = ['robe', 'chemise', 'robe'];
+
         for (var r = 0; r < 6; r++) {
           var angle = (r / 6) * Math.PI * 2;
           var radius = 4.2;
@@ -337,27 +414,29 @@
           rackGroup.rotation.y = -angle + Math.PI / 2;
 
           var barMat = new THREE.MeshStandardMaterial({ color: 0xd4a24c, metalness: 0.65, roughness: 0.28 });
-          var topBar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.5, 16), barMat);
+
+          var basePlate = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.06, 0.5), barMat);
+          basePlate.position.set(0, 0.03, 0);
+          rackGroup.add(basePlate);
+
+          var topBar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.56, 16), barMat);
           topBar.rotation.z = Math.PI / 2;
-          topBar.position.y = 1.45;
+          topBar.position.y = 1.55;
           rackGroup.add(topBar);
 
-          var legGeo = new THREE.CylinderGeometry(0.03, 0.03, 1.5, 12);
+          var legGeo = new THREE.CylinderGeometry(0.03, 0.03, 1.52, 12);
           var leftLeg = new THREE.Mesh(legGeo, barMat);
-          leftLeg.position.set(-0.68, 0.7, 0);
+          leftLeg.position.set(-0.72, 0.78, 0);
           var rightLeg = new THREE.Mesh(legGeo, barMat);
-          rightLeg.position.set(0.68, 0.7, 0);
+          rightLeg.position.set(0.72, 0.78, 0);
           rackGroup.add(leftLeg, rightLeg);
 
           for (var g = -1; g <= 1; g++) {
-            var clothMat = new THREE.MeshStandardMaterial({
-              color: garmentColors[(r + g + garmentColors.length) % garmentColors.length],
-              roughness: 0.45,
-              metalness: 0.08
-            });
-            var torso = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.62, 18), clothMat);
-            torso.position.set(g * 0.42, 1.05, 0);
-            rackGroup.add(torso);
+            var colorChoice = garmentColors[(r + g + garmentColors.length) % garmentColors.length];
+            var styleChoice = garmentStyles[(r + g + 3) % garmentStyles.length];
+            var item = createRealGarment(colorChoice, styleChoice);
+            item.position.set(g * 0.45, 1.28, 0);
+            rackGroup.add(item);
           }
 
           mallGroup.add(rackGroup);
@@ -523,13 +602,13 @@
           l: f.layout && f.layout.margin && typeof f.layout.margin.l === 'number' ? Math.max(Math.min(f.layout.margin.l, 44), 34) : 36,
           r: f.layout && f.layout.margin && typeof f.layout.margin.r === 'number' ? Math.min(f.layout.margin.r, 24) : 20,
           t: f.layout && f.layout.margin && typeof f.layout.margin.t === 'number' ? Math.max(Math.min(f.layout.margin.t, 44), 34) : 36,
-          b: 60
+          b: 54
         },
         legend: Object.assign({}, f.layout && f.layout.legend, {
           orientation: 'h',
           x: 0.5,
           xanchor: 'center',
-          y: -0.22,
+          y: -0.18,
           font: { size: 11 }
         })
       } : {
@@ -538,7 +617,7 @@
 
       f.layout = Object.assign({}, f.layout, mobileLayout);
       if (!prefereReduit) {
-        f.layout.transition = { duration: 600, easing: 'cubic-in-out' };
+        f.layout.transition = { duration: 650, easing: 'cubic-in-out' };
       }
 
       Plotly.newPlot(el, f.data, f.layout, { responsive: true, displaylogo: false }).then(function (gd) {
