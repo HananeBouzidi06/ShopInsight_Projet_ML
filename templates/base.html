@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <!-- Background 3D lumineux "Shopping Mall" -->
+  <!-- Background 3D "Shopping Mall" -->
   <canvas id="shopinsight-bg" aria-hidden="true"></canvas>
   <div class="nav-backdrop" id="si-backdrop" aria-hidden="true"></div>
 
@@ -36,38 +36,43 @@
     })();
   </script>
 
-  <!-- Barre supérieure mobile : bouton ☰ + nom du site en premier -->
-  <div class="mobile-header" id="mobile-header">
-    <button type="button" class="burger-btn" id="btn-burger-menu" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
-    <a href="{{ url_for('dashboard') }}" class="mobile-brand-link">ShopInsight</a>
-  </div>
+  <button type="button" class="menu-btn" id="btn-burger-menu" aria-label="Menu" aria-expanded="false">☰</button>
 
   <aside class="menu" id="sidebar-menu">
-    <div class="menu-brand">
+    <a class="menu-brand" href="{{ url_for('dashboard') }}">
       <div class="menu-logo" aria-hidden="true">🛍️</div>
       <div>
         <h2>ShopInsight</h2>
         <p class="legende">Comprendre ses clients en quelques clics</p>
       </div>
-    </div>
+    </a>
 
-    <div class="menu-live-pill" id="live-shopping-pill" title="Cliquer pour stimuler le flux shopping">
+    <button type="button" class="menu-live-pill" id="live-shopping-pill" title="Cliquer pour stimuler le flux shopping">
       <span class="pulse-dot"></span>
       <span id="live-shopping-label">Shopping Mall 3D • Actif</span>
-    </div>
+    </button>
 
     <nav aria-label="Navigation principale">
-      <a href="{{ url_for('dashboard') }}"   class="{{ 'actif' if page == 'dashboard' }}"><span class="nav-icon">📊</span><span>Dashboard</span></a>
-      <a href="{{ url_for('clients') }}"     class="{{ 'actif' if page == 'clients' }}"><span class="nav-icon">👥</span><span>Analyse des clients</span></a>
-      <a href="{{ url_for('churn') }}"       class="{{ 'actif' if page == 'churn' }}"><span class="nav-icon">⚠️</span><span>Analyse du churn</span></a>
-      <a href="{{ url_for('exploration') }}" class="{{ 'actif' if page == 'exploration' }}"><span>🔍</span><span>Exploration des données</span></a>
-      <a href="{{ url_for('apropos') }}"     class="{{ 'actif' if page == 'apropos' }}"><span class="nav-icon">ℹ️</span><span>À propos</span></a>
+      {% set nav_items = [
+        ('dashboard', 'Dashboard', '📊'),
+        ('clients', 'Analyse des clients', '👥'),
+        ('churn', 'Analyse du churn', '⚠️'),
+        ('exploration', 'Exploration des données', '🔍'),
+        ('apropos', 'À propos', 'ℹ️')
+      ] %}
+      {% for ep, label, ico in nav_items %}
+      <a href="{{ url_for(ep) }}" class="{{ 'actif' if page == ep }}">
+        <span class="nav-icon">{{ ico }}</span>
+        <span class="nav-txt">{{ label }}</span>
+        <span class="nav-arrow">›</span>
+      </a>
+      {% endfor %}
     </nav>
 
     <div class="menu-pied">Développé par<b>Hanane Bouzidi</b></div>
   </aside>
 
-  <main>
+  <main class="content" id="si-main">
     <header class="top-insights-bar" id="top-insights-bar">
       <div class="top-bar-left">
         <span class="top-kicker">🛍️ 3D MALL &amp; ANALYTICS</span>
@@ -99,7 +104,7 @@
     var prefereReduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var boostWave = 0;
 
-    // Gestion du tiroir menu (☰) sur téléphone / tablette
+    // Menu tiroir responsive mobile / tablette
     (function () {
       var burgerBtn = document.getElementById('btn-burger-menu');
       var backdrop = document.getElementById('si-backdrop');
@@ -119,14 +124,14 @@
           setDrawerOpen(false);
         });
       }
-      document.querySelectorAll('.menu nav a').forEach(function (a) {
-        a.addEventListener('click', function () {
+      document.querySelectorAll('.menu nav a').forEach(function (link) {
+        link.addEventListener('click', function () {
           setDrawerOpen(false);
         });
       });
     })();
 
-    // Interactions créatives sur le header & le menu latéral
+    // Interactions sur le header & le menu latéral
     (function () {
       var topBar = document.getElementById('top-insights-bar');
       var sidebar = document.getElementById('sidebar-menu');
@@ -175,7 +180,7 @@
       if (livePill) livePill.addEventListener('click', triggerShoppingPulse);
     })();
 
-    // Scène 3D lumineuse "Shopping Mall"
+    // Scène 3D "Shopping Mall"
     (function () {
       var canvas = document.getElementById('shopinsight-bg');
       if (!canvas) return;
@@ -212,7 +217,7 @@
         scrollRatio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
       }, { passive: true });
 
-      function startBrightFallback2D() {
+      function startFallback2D() {
         var ctx = canvas.getContext('2d');
         if (!ctx) return;
 
@@ -230,7 +235,6 @@
             x: ((i * 37 + 9) % 100) / 100,
             y: ((i * 53 + 17) % 100) / 100,
             vy: -0.00016 - (i % 3) * 0.00008,
-            phase: i * 0.8,
             glyph: ['👗', '👔', '🛍️', '👜', '🏷️', '✨'][i % 6]
           };
         });
@@ -243,9 +247,9 @@
           var gx = (0.25 + pointerX * 0.5 + Math.sin(dragYaw) * 0.15) * w;
           var gy = (0.2 + pointerY * 0.5) * h;
           var grad = ctx.createRadialGradient(gx, gy, 20, gx, gy, Math.max(w, h) * 0.65);
-          grad.addColorStop(0, 'rgba(248, 187, 208, 0.34)');
-          grad.addColorStop(0.5, 'rgba(179, 157, 219, 0.22)');
-          grad.addColorStop(1, 'rgba(144, 202, 249, 0.08)');
+          grad.addColorStop(0, 'rgba(194, 24, 91, 0.24)');
+          grad.addColorStop(0.5, 'rgba(126, 87, 194, 0.18)');
+          grad.addColorStop(1, 'rgba(30, 136, 229, 0.08)');
           ctx.fillStyle = grad;
           ctx.fillRect(0, 0, w, h);
 
@@ -267,7 +271,7 @@
       }
 
       if (typeof THREE === 'undefined' || prefereReduit) {
-        startBrightFallback2D();
+        startFallback2D();
         return;
       }
 
@@ -281,11 +285,19 @@
         camera.position.set(0, 2.2, 11.5);
         camera.lookAt(0, 0.4, 0);
 
-        scene.add(new THREE.HemisphereLight(0xffffff, 0xf8bbd0, 1.35));
+        scene.add(new THREE.HemisphereLight(0xffffff, 0xc2185b, 1.25));
 
-        var dirLight = new THREE.DirectionalLight(0xfff8fc, 1.1);
+        var dirLight = new THREE.DirectionalLight(0xfff8fc, 1.15);
         dirLight.position.set(5, 9, 7);
         scene.add(dirLight);
+
+        var pinkGlow = new THREE.PointLight(0xd81b60, 1.6, 24);
+        pinkGlow.position.set(-4.5, 3.5, 4);
+        scene.add(pinkGlow);
+
+        var violetGlow = new THREE.PointLight(0x7e57c2, 1.6, 24);
+        violetGlow.position.set(4.5, 3.5, 4);
+        scene.add(violetGlow);
 
         var mallGroup = new THREE.Group();
         scene.add(mallGroup);
@@ -293,9 +305,9 @@
         var floorDisc = new THREE.Mesh(
           new THREE.CylinderGeometry(7.2, 7.2, 0.18, 64),
           new THREE.MeshStandardMaterial({
-            color: 0xffffff,
-            roughness: 0.25,
-            metalness: 0.1,
+            color: 0xf3e5f5,
+            roughness: 0.3,
+            metalness: 0.12,
             transparent: true,
             opacity: 0.55
           })
@@ -306,17 +318,17 @@
         var outerRing = new THREE.Mesh(
           new THREE.RingGeometry(5.6, 5.82, 64),
           new THREE.MeshBasicMaterial({
-            color: 0xb39ddb,
+            color: 0x7e57c2,
             side: THREE.DoubleSide,
             transparent: true,
-            opacity: 0.35
+            opacity: 0.42
           })
         );
         outerRing.rotation.x = -Math.PI / 2;
         outerRing.position.y = -1.99;
         mallGroup.add(outerRing);
 
-        var garmentColors = [0xf48fb1, 0xb39ddb, 0x90caf9, 0xffcc80, 0xf8bbd0, 0xce93d8];
+        var garmentColors = [0xd81b60, 0x7e57c2, 0x1e88e5, 0xf59e0b, 0xad1457, 0x5e35b1];
         for (var r = 0; r < 6; r++) {
           var angle = (r / 6) * Math.PI * 2;
           var radius = 4.2;
@@ -324,7 +336,7 @@
           rackGroup.position.set(Math.cos(angle) * radius, -1.95, Math.sin(angle) * radius);
           rackGroup.rotation.y = -angle + Math.PI / 2;
 
-          var barMat = new THREE.MeshStandardMaterial({ color: 0xe6c37a, metalness: 0.65, roughness: 0.28 });
+          var barMat = new THREE.MeshStandardMaterial({ color: 0xd4a24c, metalness: 0.65, roughness: 0.28 });
           var topBar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.5, 16), barMat);
           topBar.rotation.z = Math.PI / 2;
           topBar.position.y = 1.45;
@@ -341,17 +353,18 @@
             var clothMat = new THREE.MeshStandardMaterial({
               color: garmentColors[(r + g + garmentColors.length) % garmentColors.length],
               roughness: 0.45,
-              metalness: 0.05
+              metalness: 0.08
             });
             var torso = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.62, 18), clothMat);
             torso.position.set(g * 0.42, 1.05, 0);
             rackGroup.add(torso);
           }
+
           mallGroup.add(rackGroup);
         }
 
         var shoppingBags = [];
-        var bagColors = [0xf48fb1, 0x9575cd, 0x64b5f6, 0xffb74d];
+        var bagColors = [0xd81b60, 0x673ab7, 0x1976d2, 0xe68a00];
         for (var b = 0; b < 8; b++) {
           var bAngle = (b / 8) * Math.PI * 2 + 0.35;
           var bRadius = 2.25 + (b % 2) * 0.75;
@@ -359,7 +372,7 @@
 
           var bagBody = new THREE.Mesh(
             new THREE.BoxGeometry(0.55, 0.68, 0.26),
-            new THREE.MeshStandardMaterial({ color: bagColors[b % bagColors.length], roughness: 0.35, metalness: 0.12 })
+            new THREE.MeshStandardMaterial({ color: bagColors[b % bagColors.length], roughness: 0.35, metalness: 0.14 })
           );
           bagGroup.add(bagBody);
 
@@ -370,7 +383,11 @@
           handle.position.set(0, 0.34, 0);
           bagGroup.add(handle);
 
-          bagGroup.position.set(Math.cos(bAngle) * bRadius, -0.2 + (b % 3) * 0.45, Math.sin(bAngle) * bRadius);
+          bagGroup.position.set(
+            Math.cos(bAngle) * bRadius,
+            -0.2 + (b % 3) * 0.45,
+            Math.sin(bAngle) * bRadius
+          );
           bagGroup.userData = {
             angle: bAngle,
             radius: bRadius,
@@ -383,14 +400,14 @@
 
         var centerPedestal = new THREE.Mesh(
           new THREE.CylinderGeometry(0.95, 1.15, 0.45, 36),
-          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.15 })
+          new THREE.MeshStandardMaterial({ color: 0xede7f6, roughness: 0.25, metalness: 0.18 })
         );
         centerPedestal.position.y = -1.75;
         mallGroup.add(centerPedestal);
 
         var centerHalo = new THREE.Mesh(
           new THREE.TorusGeometry(1.15, 0.045, 16, 48),
-          new THREE.MeshStandardMaterial({ color: 0xe6c37a, metalness: 0.75, roughness: 0.22 })
+          new THREE.MeshStandardMaterial({ color: 0xd4a24c, metalness: 0.75, roughness: 0.22 })
         );
         centerHalo.rotation.x = Math.PI / 2;
         centerHalo.position.y = -1.45;
@@ -432,7 +449,7 @@
         }
         animateMall();
       } catch (err) {
-        startBrightFallback2D();
+        startFallback2D();
       }
     })();
 
@@ -486,26 +503,33 @@
       });
     }
 
-    // Dessine chaque graphique Plotly et adapte la taille au mobile
+    // Graphiques Plotly : animation d'apparition et transition d'un graphe à l'autre
     var graphEls = Array.prototype.slice.call(document.querySelectorAll('.graphique'));
     var isMobileView = window.innerWidth <= 600;
 
-    graphEls.forEach(function (el) {
+    function playChartSwap(el) {
+      if (prefereReduit || !el) return;
+      el.classList.remove('chart-anim');
+      void el.offsetWidth;
+      el.classList.add('chart-anim');
+    }
+
+    graphEls.forEach(function (el, idx) {
       var f = JSON.parse(el.dataset.fig);
       var mobileLayout = isMobileView ? {
         autosize: true,
-        height: 305,
+        height: 310,
         margin: {
-          l: f.layout && f.layout.margin && typeof f.layout.margin.l === 'number' ? Math.min(f.layout.margin.l, 38) : 24,
-          r: f.layout && f.layout.margin && typeof f.layout.margin.r === 'number' ? Math.min(f.layout.margin.r, 24) : 18,
-          t: f.layout && f.layout.margin && typeof f.layout.margin.t === 'number' ? Math.min(f.layout.margin.t, 36) : 28,
-          b: 54
+          l: f.layout && f.layout.margin && typeof f.layout.margin.l === 'number' ? Math.max(Math.min(f.layout.margin.l, 44), 34) : 36,
+          r: f.layout && f.layout.margin && typeof f.layout.margin.r === 'number' ? Math.min(f.layout.margin.r, 24) : 20,
+          t: f.layout && f.layout.margin && typeof f.layout.margin.t === 'number' ? Math.max(Math.min(f.layout.margin.t, 44), 34) : 36,
+          b: 60
         },
         legend: Object.assign({}, f.layout && f.layout.legend, {
           orientation: 'h',
           x: 0.5,
           xanchor: 'center',
-          y: -0.18,
+          y: -0.22,
           font: { size: 11 }
         })
       } : {
@@ -514,10 +538,26 @@
 
       f.layout = Object.assign({}, f.layout, mobileLayout);
       if (!prefereReduit) {
-        f.layout.transition = { duration: 550, easing: 'cubic-in-out' };
+        f.layout.transition = { duration: 600, easing: 'cubic-in-out' };
       }
 
-      Plotly.newPlot(el, f.data, f.layout, { responsive: true, displaylogo: false });
+      Plotly.newPlot(el, f.data, f.layout, { responsive: true, displaylogo: false }).then(function (gd) {
+        if (!prefereReduit && gd) {
+          setTimeout(function () {
+            playChartSwap(gd);
+          }, idx * 100);
+
+          gd.on('plotly_restyle', function () {
+            playChartSwap(gd);
+          });
+          gd.on('plotly_update', function () {
+            playChartSwap(gd);
+          });
+          gd.addEventListener('click', function () {
+            playChartSwap(gd);
+          });
+        }
+      });
     });
 
     function resizeAllCharts() {
